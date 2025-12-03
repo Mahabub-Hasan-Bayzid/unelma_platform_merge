@@ -7,9 +7,11 @@ import { logoutUser } from "../../lib/features/auth/authSlice";
 import { fetchHero } from "../../lib/features/hero/heroSlice";
 import styles from "./Header.module.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
+import { usePathname } from "next/navigation"; // New: Import usePathname for active link
 
 export default function Header() {
   const dispatch = useDispatch();
+  const pathname = usePathname(); // New: Get current path
   const { user } = useSelector((state) => state.auth);
   const { data: hero } = useSelector((state) => state.hero);
   const cartItems = useSelector((state) => state.cart.items || []);
@@ -26,6 +28,10 @@ export default function Header() {
   const handleLogout = () => dispatch(logoutUser());
   const toggleSubmenu = (menu) =>
     setMobileSubmenu((prev) => ({ ...prev, [menu]: !prev[menu] }));
+
+  // Helper to check if a link is active (for professional styling)
+  const isActive = (href) =>
+    pathname === href || pathname.startsWith(href + "/");
 
   const logoUrl = hero?.logo?.[0]?.url
     ? `http://localhost:1337${hero.logo[0].url}`
@@ -47,10 +53,14 @@ export default function Header() {
           <div className={styles.topRight}>
             {mounted && user ? (
               <>
-                <span>Hi, {user.name || user.username}</span>
+                <span>Hi, **{user.name || user.username}**</span>
 
                 {/* Profile Icon */}
-                <Link href="/dashboard" className={styles.profileIcon}>
+                <Link
+                  href="/dashboard"
+                  className={styles.profileIcon}
+                  title="Dashboard"
+                >
                   <i className="bi bi-person-circle"></i>
                 </Link>
 
@@ -60,8 +70,13 @@ export default function Header() {
               </>
             ) : (
               <>
-                <Link href="/login">Login</Link> /{" "}
-                <Link href="/register">Register</Link>
+                <Link href="/login" className={styles.authLink}>
+                  Login
+                </Link>{" "}
+                /{" "}
+                <Link href="/register" className={styles.authLink}>
+                  Register
+                </Link>
               </>
             )}
 
@@ -97,48 +112,113 @@ export default function Header() {
           {/* Desktop Nav */}
           <nav className={styles.navContainer}>
             <div className={styles.navItem}>
-              <Link href="/" className={styles.btn}>Home</Link>
+              <Link
+                href="/"
+                className={`${styles.btn} ${
+                  isActive("/") ? styles.active : ""
+                }`}
+              >
+                Home
+              </Link>
             </div>
             <div className={styles.navItem}>
-              <button className={styles.btn}>About ▾</button>
+              <button
+                className={`${styles.btn} ${
+                  isActive("/about") || isActive("/blogs") ? styles.active : ""
+                }`}
+              >
+                About{" "}
+                <i
+                  className="bi bi-chevron-down"
+                  style={{ fontSize: "0.6em", marginLeft: "3px" }}
+                />
+              </button>
               <div className={styles.dropdownMenu}>
-                <Link href="/about/about">About</Link>
-                <Link href="/about/blogs">Blog</Link>
+                <Link href="/about/about">About Us</Link>
+                <Link href="/blogs">Blog</Link>
               </div>
             </div>
             <div className={styles.navItem}>
-              <button className={styles.btn}>Appointment ▾</button>
+              <button
+                className={`${styles.btn} ${
+                  isActive("/appointment") ? styles.active : ""
+                }`}
+              >
+                Appointment{" "}
+                <i
+                  className="bi bi-chevron-down"
+                  style={{ fontSize: "0.6em", marginLeft: "3px" }}
+                />
+              </button>
               <div className={styles.dropdownMenu}>
-                <Link href="/appointment/introduction-meeting">Intro Meeting</Link>
+                <Link href="/appointment/introduction-meeting">
+                  Intro Meeting
+                </Link>
                 <Link href="/appointment/job-interview">Job Interview</Link>
               </div>
             </div>
             <div className={styles.navItem}>
-              <button className={styles.btn}>Service ▾</button>
+              <button
+                className={`${styles.btn} ${
+                  isActive("/services") ? styles.active : ""
+                }`}
+              >
+                Service{" "}
+                <i
+                  className="bi bi-chevron-down"
+                  style={{ fontSize: "0.6em", marginLeft: "3px" }}
+                />
+              </button>
               <div className={styles.dropdownMenu}>
                 <Link href="/services">All Services</Link>
-                <Link href="/services/startup-development">Startup Development</Link>
+                <Link href="/services/startup-development">
+                  Startup Development
+                </Link>
               </div>
             </div>
             <div className={styles.navItem}>
-              <Link href="/casestudy" className={styles.btn}>Case Study</Link>
+              <Link
+                href="/casestudy"
+                className={`${styles.btn} ${
+                  isActive("/casestudy") ? styles.active : ""
+                }`}
+              >
+                Case Study
+              </Link>
             </div>
             <div className={styles.navItem}>
-              <button className={styles.btn}>Career ▾</button>
+              <button
+                className={`${styles.btn} ${
+                  isActive("/career") ? styles.active : ""
+                }`}
+              >
+                Career{" "}
+                <i
+                  className="bi bi-chevron-down"
+                  style={{ fontSize: "0.6em", marginLeft: "3px" }}
+                />
+              </button>
               <div className={styles.dropdownMenu}>
                 <Link href="/career/jobs">Jobs</Link>
                 <Link href="/career/internship">Internship</Link>
               </div>
             </div>
             <div className={styles.navItem}>
-              <Link href="/contact" className={styles.btn}>Contact</Link>
+              <Link
+                href="/contact"
+                className={`${styles.btn} ${
+                  isActive("/contact") ? styles.active : ""
+                }`}
+              >
+                Contact
+              </Link>
             </div>
           </nav>
 
           {/* Desktop Cart Icon */}
           <div className={styles.cartWrapper}>
             <Link href="/cart" className={styles.cartIcon}>
-              <i className="bi bi-cart3"></i>
+              <i className="bi bi-bag"></i> {/* Modern cart icon */}
               {mounted && cartItems.length > 0 && (
                 <span className={styles.cartCount}>{cartItems.length}</span>
               )}
@@ -155,73 +235,132 @@ export default function Header() {
         >
           ✕
         </button>
-        <br/>
 
-        <Link href="/" onClick={() => setMobileOpen(false)}>Home</Link>
+        <Link
+          href="/"
+          onClick={() => setMobileOpen(false)}
+          className={isActive("/") ? styles.mobileActive : ""}
+        >
+          Home
+        </Link>
 
         <Link
           href="/cart"
           onClick={() => setMobileOpen(false)}
           className={styles.mobileCart}
         >
-          <i className="bi bi-cart3"></i>
-          {mounted && `Cart (${cartItems.length})`}
+          <i className="bi bi-bag"></i>
+          {mounted && ` Cart (${cartItems.length})`}
         </Link>
 
         {/* Mobile submenus */}
         <div className={styles.mobileItem}>
-          <button onClick={() => toggleSubmenu("about")}>
+          <button
+            onClick={() => toggleSubmenu("about")}
+            className={
+              isActive("/about") || isActive("/blogs")
+                ? styles.mobileActive
+                : ""
+            }
+          >
             About {mobileSubmenu["about"] ? "−" : "+"}
           </button>
           {mobileSubmenu["about"] && (
             <div className={styles.mobileSubmenu}>
-              <Link href="/about/about" onClick={() => setMobileOpen(false)}>About</Link>
-              <br/>
-              <Link href="/about/blogs" onClick={() => setMobileOpen(false)}>Blog</Link>
+              <Link href="/about/about" onClick={() => setMobileOpen(false)}>
+                About Us
+              </Link>
+              <Link href="/blogs" onClick={() => setMobileOpen(false)}>
+                Blog
+              </Link>
             </div>
           )}
         </div>
 
         <div className={styles.mobileItem}>
-          <button onClick={() => toggleSubmenu("appointment")}>
+          <button
+            onClick={() => toggleSubmenu("appointment")}
+            className={isActive("/appointment") ? styles.mobileActive : ""}
+          >
             Appointment {mobileSubmenu["appointment"] ? "−" : "+"}
           </button>
           {mobileSubmenu["appointment"] && (
             <div className={styles.mobileSubmenu}>
-              <Link href="/appointment/introduction-meeting" onClick={() => setMobileOpen(false)}>Intro Meeting</Link><br/>
-              <Link href="/appointment/job-interview" onClick={() => setMobileOpen(false)}>Job Interview</Link>
+              <Link
+                href="/appointment/introduction-meeting"
+                onClick={() => setMobileOpen(false)}
+              >
+                Intro Meeting
+              </Link>
+              <Link
+                href="/appointment/job-interview"
+                onClick={() => setMobileOpen(false)}
+              >
+                Job Interview
+              </Link>
             </div>
           )}
         </div>
 
         <div className={styles.mobileItem}>
-          <button onClick={() => toggleSubmenu("service")}>
+          <button
+            onClick={() => toggleSubmenu("service")}
+            className={isActive("/services") ? styles.mobileActive : ""}
+          >
             Service {mobileSubmenu["service"] ? "−" : "+"}
           </button>
           {mobileSubmenu["service"] && (
             <div className={styles.mobileSubmenu}>
-              <Link href="/services" onClick={() => setMobileOpen(false)}>All Services</Link>
-              <br/>
-              <Link href="/services/startup-development" onClick={() => setMobileOpen(false)}>Startup Dev</Link>
+              <Link href="/services" onClick={() => setMobileOpen(false)}>
+                All Services
+              </Link>
+              <Link
+                href="/services/startup-development"
+                onClick={() => setMobileOpen(false)}
+              >
+                Startup Dev
+              </Link>
             </div>
           )}
         </div>
 
-        <Link href="/casestudy" onClick={() => setMobileOpen(false)}>Case Study</Link>
+        <Link
+          href="/casestudy"
+          onClick={() => setMobileOpen(false)}
+          className={isActive("/casestudy") ? styles.mobileActive : ""}
+        >
+          Case Study
+        </Link>
 
         <div className={styles.mobileItem}>
-          <button onClick={() => toggleSubmenu("career")}>
+          <button
+            onClick={() => toggleSubmenu("career")}
+            className={isActive("/career") ? styles.mobileActive : ""}
+          >
             Career {mobileSubmenu["career"] ? "−" : "+"}
           </button>
           {mobileSubmenu["career"] && (
             <div className={styles.mobileSubmenu}>
-              <Link href="/career/jobs" onClick={() => setMobileOpen(false)}>Jobs</Link><br/>
-              <Link href="/career/internship" onClick={() => setMobileOpen(false)}>Internship</Link>
+              <Link href="/career/jobs" onClick={() => setMobileOpen(false)}>
+                Jobs
+              </Link>
+              <Link
+                href="/career/internship"
+                onClick={() => setMobileOpen(false)}
+              >
+                Internship
+              </Link>
             </div>
           )}
         </div>
 
-        <Link href="/contact" onClick={() => setMobileOpen(false)}>Contact</Link>
+        <Link
+          href="/contact"
+          onClick={() => setMobileOpen(false)}
+          className={isActive("/contact") ? styles.mobileActive : ""}
+        >
+          Contact
+        </Link>
       </div>
     </>
   );

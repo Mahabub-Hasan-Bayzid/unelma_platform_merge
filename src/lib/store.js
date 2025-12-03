@@ -12,6 +12,7 @@ import serviceReducer from "./features/service/serviceSlice";
 import appointmentsReducer from "./features/appointments/appointmentsSlice";
 import cartReducer from "./features/cart/cartSlice";
 import ordersReducer from "./features/cart/ordersSlice";
+import popupReducer from "./features/popup/popupSlice";
 
 export const store = configureStore({
   reducer: {
@@ -28,5 +29,6 @@ export const store = configureStore({
     appointments: appointmentsReducer,
     cart: cartReducer,
     orders: ordersReducer,
+    popup: popupReducer,
   },
 });

@@ -9,6 +9,7 @@ import CustomerFeedbackCard from "../component/customerFeedback/CustomerFeedback
 import BlogSection from "../component/blog/BlogSection";
 import AboutSummary from "../component/about/AboutSummary";
 import FancyServiceCarousel from "../component/services/FancyServiceCarousel";
+import NewsletterPopup from "../component/NewsletterPopup/NewsletterPopup";
 
 export default function Home() {
   return (
